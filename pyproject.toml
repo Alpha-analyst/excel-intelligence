@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "excel-intelligence"
+version = "1.0.0"
+description = "Audits Excel financial models and proposes a fix for every problem"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["finengine @ git+https://github.com/Alpha-analyst/finengine.git", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+excelintel = "excelintel.cli:main"
+
+[tool.setuptools]
+packages = ["excelintel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

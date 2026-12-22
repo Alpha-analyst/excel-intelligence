@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Intelligence: financial model audit</title><meta name="description" content="Audits Excel financial models and proposes a fix for every problem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15181D;--ink-2:#475467;--muted:#667085;--line:#E4E7EC;--canvas:#F6F7F9;--panel:#fff;--primary:#1570EF;--primary-soft:#EAF2FE;--error:#B42318;--error-bg:#FEF3F2;--warn:#B54708;--warn-bg:#FFFAEB;--ok:#067647;--ok-bg:#ECFDF3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--primary)}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 8px}
+h2{font-size:20px;line-height:1.2;font-weight:600;margin:0}
+h3{font-size:16px;font-weight:600;margin:0 0 6px}
+.lede{font-size:16px;color:var(--ink-2);max-width:780px;margin:0}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:24px;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-head p{margin:0;color:var(--muted);font-size:13px}
+.pad{padding:16px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kpi{padding:16px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
+.kpi b{display:block;font-size:24px;font-weight:600;line-height:1.2}
+.kpi span{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--ink-2);font-size:13px;background:#FBFCFD}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--error-bg);color:var(--error)}.info{background:#F2F4F7;color:var(--ink-2)}
+.calc{font-size:13px;color:var(--ink-2)}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr}
+.grid2>div{min-width:0}
+.grid2>div+div{border-left:1px solid var(--line)}
+.bar{height:10px;background:var(--primary-soft);border-radius:3px;position:relative}
+.bar i{position:absolute;top:0;bottom:0;background:var(--primary);border-radius:3px}
+.note{font-size:13px;color:var(--ink-2);background:var(--canvas);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+footer{margin-top:32px;color:var(--muted);font-size:13px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}.grid2>div+div{border-left:0;border-top:1px solid var(--line)}}
+</style></head>
+<body><div class="wrap"><h1>Excel Intelligence</h1>
+<p class="lede">Audits a financial model in Excel the way a model reviewer would: typed numbers in formula rows, formulas that break their row's
+pattern, SUMs that stop short, circular references, blank references, error values, out-of-date saved values, rates typed as whole
+numbers, hidden constants and unused inputs. Every finding comes with a fix, and most with a formula to paste.</p>
+<section class="panel"><div class="kpis">
+ <div class="kpi"><b>12</b><span>issues in kajaria_dcf_with_errors.xlsx</span></div>
+ <div class="kpi"><b>8</b><span>errors (likely wrong numbers)</span></div>
+ <div class="kpi"><b>4</b><span>warnings (fragile modelling)</span></div>
+ <div class="kpi"><b>65</b><span>formulas reviewed</span></div>
+</div></section>
+<section class="panel"><div class="panel-head"><h2>Findings</h2><p>Most serious first</p></div>
+<div class="scroll"><table><thead><tr><th>Severity</th><th>Issue and cell</th><th>What is wrong</th><th>Fix</th></tr></thead><tbody><tr><td><span class="chip bad">Error</span></td><td><b>Rate typed as a whole number</b><br><span class="muted">Inputs!B14</span>
+      <br><span class="calc">Capex % of sales</span></td><td>&#x27;Capex % of sales&#x27; is 5 formatted as a percentage, so it reads 500%; the model will use it as a multiple, not a percentage.</td>
+      <td>Enter it as 0.05 (or type 5% so Excel stores 0.05).<div class="calc">Paste: <code>0.05</code></div></td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Excel error value</b><br><span class="muted">Inputs!B9</span>
+      <br><span class="calc">Interest cover FY2026 (x)</span></td><td>Inputs!B9 shows #DIV/0!.</td>
+      <td>Fix the cause (a zero denominator, a deleted reference, text in a sum) before hiding it with IFERROR.</td></tr><tr><td><span class="chip bad">Error</span></td><td><b>SUM misses a cell</b><br><span class="muted">Model!B16</span>
+      <br><span class="calc">Sum of present values</span></td><td>Model!B16 adds C14:F14 but the next cell Model!G14 (-20,926.53) belongs to the same block and is left out.</td>
+      <td>Extend the range to cover the whole block.<div class="calc">Paste: <code>=SUM(C14:G14)</code></div></td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Points at a blank cell</b><br><span class="muted">Model!B17</span>
+      <br><span class="calc">Terminal value</span></td><td>Model!B17 uses Inputs!B21, which is blank, so Excel counts it as 0.</td>
+      <td>Point the formula at the cell that holds the figure; check whether rows were inserted or deleted.</td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Saved value is out of date</b><br><span class="muted">Model!B19</span>
+      <br><span class="calc">Enterprise value</span></td><td>Model!B19 was saved as 6,123.45, but its formula gives -258,359.97.</td>
+      <td>Recalculate (F9) and save again; if values were pasted over formulas, restore the formulas.</td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Circular reference</b><br><span class="muted">Model!B20</span>
+      <br><span class="calc">Net debt</span></td><td>These cells depend on each other: Model!B20 → Model!B21.</td>
+      <td>Break the loop: work out one of these cells from values that do not depend on it. Turn on iterative calculation only if the loop is deliberate, and say so on the sheet.</td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Typed number in a formula row</b><br><span class="muted">Model!E4</span>
+      <br><span class="calc">Revenue</span></td><td>Model!E4 holds the typed number 5800 where the row calculates =D4*(1+Inputs!$B$11).</td>
+      <td>Replace the typed number with the formula, so it updates when inputs change.<div class="calc">Paste: <code>=D4*(1+Inputs!$B$11)</code></div></td></tr><tr><td><span class="chip bad">Error</span></td><td><b>Formula breaks its row&#x27;s pattern</b><br><span class="muted">Model!G13</span>
+      <br><span class="calc">Discount factor</span></td><td>Model!G13 is =1/(1+Inputs!$B$16)^F12; the other 4 cells in this row follow =1/(1+Inputs!$B$16)^G12 when copied here.</td>
+      <td>Copy the row&#x27;s formula into this cell, or explain the exception in a note next to it.<div class="calc">Paste: <code>=1/(1+Inputs!$B$16)^G12</code></div></td></tr><tr><td><span class="chip warn">Warning</span></td><td><b>Input not used anywhere</b><br><span class="muted">Inputs!B13</span>
+      <br><span class="calc">Tax rate</span></td><td>The input &#x27;Tax rate&#x27; (0.2517) is not used by any formula.</td>
+      <td>Link it into the model or delete it, so readers do not assume it drives the result.</td></tr><tr><td><span class="chip warn">Warning</span></td><td><b>Input not used anywhere</b><br><span class="muted">Inputs!B17</span>
+      <br><span class="calc">Terminal growth</span></td><td>The input &#x27;Terminal growth&#x27; (0.05) is not used by any formula.</td>
+      <td>Link it into the model or delete it, so readers do not assume it drives the result.</td></tr><tr><td><span class="chip warn">Warning</span></td><td><b>Input not used anywhere</b><br><span class="muted">Inputs!B23</span>
+      <br><span class="calc">Inflation</span></td><td>The input &#x27;Inflation&#x27; (0.045) is not used by any formula.</td>
+      <td>Link it into the model or delete it, so readers do not assume it drives the result.</td></tr><tr><td><span class="chip warn">Warning</span></td><td><b>Constant typed inside a formula</b><br><span class="muted">Model!C8:G8</span>
+      <br><span class="calc">Tax</span></td><td>Model!C8:G8 have 0.25 typed into the formula (=C7*0.25).</td>
+      <td>Put 0.25 in a labelled input cell and refer to it, so a change is made once and is visible.</td></tr></tbody></table></div></section>
+<section class="panel"><div class="pad note">The same model without the planted mistakes (<b>kajaria_dcf_clean.xlsx</b>) raises <b>0</b> issues, so every finding above comes from a planted mistake or its knock-on effect.</div></section>
+<section class="panel"><div class="grid2"><div><div class="panel-head"><h2>Model map</h2><p>Per sheet</p></div>
+<div class="scroll"><table><thead><tr><th class="">Sheet</th><th class="n">Cells</th><th class="n">Formulas</th><th class="n">Distinct formula patterns</th><th class="n">Inputs used</th><th class="n">Outputs</th></tr></thead><tbody><tr><td class="">Inputs</td><td class="n">50</td><td class="n">5</td><td class="n">3</td><td class="n">16</td><td class="n">4</td></tr><tr><td class="">Model</td><td class="n">92</td><td class="n">60</td><td class="n">18</td><td class="n">5</td><td class="n">3</td></tr></tbody></table></div></div>
+<div><div class="panel-head"><h2>Checks run</h2><p>Issues found per check</p></div><div class="scroll"><table><thead><tr><th class="">Check</th><th class="n">Issues</th></tr></thead><tbody><tr><td class="">Typed number in a formula row</td><td class="n">1</td></tr><tr><td class="">Formula breaks its row&#x27;s pattern</td><td class="n">1</td></tr><tr><td class="">SUM misses a cell</td><td class="n">1</td></tr><tr><td class="">Circular reference</td><td class="n">1</td></tr><tr><td class="">Points at a blank cell</td><td class="n">1</td></tr><tr><td class="">Excel error value</td><td class="n">1</td></tr><tr><td class="">Saved value is out of date</td><td class="n">1</td></tr><tr><td class="">Rate typed as a whole number</td><td class="n">1</td></tr><tr><td class="">Constant typed inside a formula</td><td class="n">1</td></tr><tr><td class="">Input not used anywhere</td><td class="n">3</td></tr><tr><td class="">Formula hard to review</td><td class="n">0</td></tr></tbody></table></div></div></div></section>
+<section class="panel"><div class="panel-head"><h2>Files</h2><p>Download and open in Excel</p></div><div class="pad"><ul style="margin:0;padding-left:18px"><li><a href="kajaria_dcf_with_errors.xlsx">Model with planted mistakes (.xlsx)</a></li><li><a href="kajaria_dcf_with_errors.reviewed.xlsx">Reviewed copy: flagged cells coloured and commented, plus an Audit sheet (.xlsx)</a></li><li><a href="kajaria_dcf_clean.xlsx">Clean model (.xlsx)</a></li></ul></div></section><footer>Excel Intelligence · <a href="https://github.com/Alpha-analyst/excel-intelligence">github.com/Alpha-analyst/excel-intelligence</a> · The sample model's historical figures are Kajaria Ceramics' reported numbers; its assumptions are illustrative and its mistakes are planted.</footer></div></body></html>
