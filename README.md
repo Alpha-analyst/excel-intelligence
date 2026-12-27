@@ -1,5 +1,7 @@
 # Excel Intelligence
 
+> This project is **Episode 15: The cell that lied** of [Alpha Analyst](https://alpha-analyst.github.io/#ep-excel-intelligence), my portfolio told as a manga.
+
 **Live report:** https://alpha-analyst.github.io/excel-intelligence/
 
 Audits a financial model in Excel the way a model reviewer would, and proposes a fix for every problem, most of them as a formula
